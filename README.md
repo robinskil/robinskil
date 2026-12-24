@@ -27,7 +27,16 @@ pip install beacondb
 import beacondb
 
 con = beacondb.connect(":memory:")
+
+# Files on a local disk
 con.sql("SELECT * FROM read_netcdf('ctd/**/*.nc') WHERE depth < 100").df()
+
+# Files in a public S3 bucket
+con.execute("""
+    CREATE SECRET some_bucket (TYPE S3, SKIP_SIGNATURE 'true', REGION 'eu-west-1',
+                               SCOPE 's3://some-bucket')
+""")
+con.sql("SELECT * FROM read_netcdf('s3://some-bucket/ctd/*.nc') WHERE depth < 100").df()
 ```
 
 [Documentation](https://maris-development.github.io/beacon/) · [Why Beacon](https://maris-development.github.io/beacon/why-beacon) · [Write a plugin](https://github.com/maris-development/beacon-plugin-template)
